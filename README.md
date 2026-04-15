@@ -20,7 +20,60 @@ Performance will improve once the syntax tree stabilizes. That said, the plugin 
 
 ### Neovim
 
-[neovim](https://neovim.io) with [Lazy](https://github.com/folke/lazy.nvim) and [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter).
+#### Without plugin
+
+Starting Neovim 0.12 and if you don't use _nvim-treesitter_ plugin, install the grammar and highlight with the following command:
+
+```bash
+tree-sitter generate && \
+tree-sitter build -o slim.so && \
+make install-nvim
+```
+
+This will copy relevant files in `~/.config/nvim/parser` and `~/.config/nvim/queries`.
+
+Execute `make uninstall-nvim` to uninstall.
+
+You might need to install _highlights_ from `nvim-treesitter` (or another source) for injected languages.
+To make it easier, use the provided script:
+
+```bash
+bash download-highlighters.sh
+```
+
+This will automatically download _highlighters_ for all injected languages.
+
+#### With nvim-treesitter
+
+Install it with `:TSUpdate slim` and for any further injected language.
+
+#### Telescope
+
+To get _highlighting_ in Telescope previewer, use the following settings:
+
+```lua
+-- Monkey patch plenary to detect slim files
+require('plenary.filetype').add_table { extension = { slim = 'slim' } }
+
+-- Extend the previewer to detect and assign the right filetype to slim files
+require('telescope').setup {
+  defaults = {
+    buffer_previewer_maker = function(filepath, bufnr, opts)
+      opts = opts or {}
+      if opts.use_ft_detect == nil then
+        local ft = pfiletype.detect(filepath)
+        if ft == 'slim' then
+          vim.bo[bufnr].filetype = 'slim'
+        end
+        opts.use_ft_detect = false
+      end
+      previewers.buffer_previewer_maker(filepath, bufnr, opts)
+    end
+  }
+}
+```
+
+### [neovim](https://neovim.io) with [Lazy](https://github.com/folke/lazy.nvim) and [nvim-treesitter](https://github.com/nvim-treesitter/nvim-treesitter).
 
 Running the following command to build an install the parser:
 

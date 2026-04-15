@@ -2,6 +2,11 @@ VERSION := 0.0.1
 
 LANGUAGE_NAME := tree-sitter-slim
 
+# neovim specific destinations
+NVIM_LANGUAGE_NAME := slim
+NVIM_PARSER_DIR := $(HOME)/.config/nvim/parser
+NVIM_QUERY_DIR  := $(HOME)/.config/nvim/queries/$(NVIM_LANGUAGE_NAME)
+
 # repository
 SRC_DIR := src
 
@@ -95,6 +100,11 @@ install: all
 	ln -sf lib$(LANGUAGE_NAME).$(SOEXTVER) '$(DESTDIR)$(LIBDIR)'/lib$(LANGUAGE_NAME).$(SOEXTVER_MAJOR)
 	ln -sf lib$(LANGUAGE_NAME).$(SOEXTVER_MAJOR) '$(DESTDIR)$(LIBDIR)'/lib$(LANGUAGE_NAME).$(SOEXT)
 
+install-nvim:
+	install -Dm755 $(NVIM_LANGUAGE_NAME).$(SOEXT) $(NVIM_PARSER_DIR)/$(NVIM_LANGUAGE_NAME).$(SOEXT)
+	mkdir -p $(NVIM_QUERY_DIR)
+	cp queries/* $(NVIM_QUERY_DIR)/
+
 uninstall:
 	$(RM) '$(DESTDIR)$(LIBDIR)'/lib$(LANGUAGE_NAME).a \
 		'$(DESTDIR)$(LIBDIR)'/lib$(LANGUAGE_NAME).$(SOEXTVER) \
@@ -103,8 +113,13 @@ uninstall:
 		'$(DESTDIR)$(INCLUDEDIR)'/tree_sitter/$(LANGUAGE_NAME).h \
 		'$(DESTDIR)$(PCLIBDIR)'/$(LANGUAGE_NAME).pc
 
+uninstall-nvim:
+	$(RM) $(NVIM_PARSER_DIR)/$(NVIM_LANGUAGE_NAME).$(SOEXT)
+	$(RM) -r $(NVIM_QUERY_DIR)
+
 clean:
 	$(RM) $(OBJS) $(LANGUAGE_NAME).pc lib$(LANGUAGE_NAME).a lib$(LANGUAGE_NAME).$(SOEXT)
+	$(RM) $(NVIM_LANGUAGE_NAME).$(SOEXT)
 
 test:
 	$(TS) test
